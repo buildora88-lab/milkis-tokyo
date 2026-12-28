@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#067eea">
+<title>Milkis — полёт над Токио</title>
+<link rel="stylesheet" href="stage.css">
+<link rel="stylesheet" href="site.css">
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+<symbol id="grid" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+</svg>
+<header>
+<button class="lotte" aria-label="Milkis, в начало">LOTTE</button>
+<nav>
+<button class="about">О напитке</button>
+<button class="all"><svg><use href="#grid"/></svg>Все вкусы</button>
+<button class="sound" aria-label="Звук ветра и пузырьков" aria-pressed="false"><i></i><i></i><i></i><i></i><i></i></button>
+</nav>
+</header>
+<main data-ps>
+<div class="ps-stage">
+<section id="sky" class="ps-scene" data-hold=".24" data-pose="50 47 61 13" data-pose-sm="50 52 46 13">
+<img class="ps-plane blue" src="art/sky.webp" alt="">
+<h1 aria-label="Milkis">
+<svg viewBox="0 0 1152 330" preserveAspectRatio="none" aria-hidden="true">
+<g transform="translate(90 0) skewX(-13)" fill="none" stroke="white" stroke-width="83" stroke-linecap="round" stroke-linejoin="round">
+<path d="M18 273 32 65 139 266 240 65 257 273"/>
+<path d="M379 149V273M495 57V273M611 57V273M728 137 618 210M674 184 753 273M859 148V273"/>
+<path transform="translate(22)" stroke-width="70" d="M1060 145 C1013 118 945 142 962 181 C975 208 1065 193 1051 245 C1044 276 989 293 938 264"/>
+<path stroke-width="89" d="M379 43v1M859 43v1"/>
+</g></svg>
+</h1>
+<div class="japan" lang="ja"><span>✿</span>ミルキス</div>
+<img class="splash" src="art/milk.webp" alt="">
+<div class="ps-hero"><img id="product" src="art/strawberry.webp" alt="Milkis Клубника"></div>
+<div class="drift" aria-hidden="true">
+<img class="fruit first" src="art/strawberry-fruit.webp" alt="">
+<img class="fruit second" src="art/half.webp" alt="">
+<img class="fruit third" src="art/strawberry-fruit.webp" alt="">
+<img class="ice one" src="art/ice.webp" alt="">
+<img class="ice two" src="art/cube.webp" alt="">
+<img class="ice three" src="art/ice.webp" alt="">
+</div>
+<div class="controls ps-copy">
+<button class="down" data-ps-to="tokyo"><span><svg><use href="#arrow"/></svg></span>Листай вниз</button>
+<div class="switch">
+<button class="prev" aria-label="Предыдущий вкус"><svg><use href="#arrow"/></svg></button>
+<button class="flavor" aria-label="Подробнее о вкусе"><img src="art/strawberry-fruit.webp" alt=""><strong aria-live="polite">Клубника</strong></button>
+<button class="next" aria-label="Следующий вкус"><svg><use href="#arrow"/></svg></button>
+</div>
+<div class="count"><b>01</b><span></span>14</div>
+</div>
+</section>
+<section id="tokyo" class="ps-scene" data-hold=".22" data-blend="1.9" data-cut="flight">
+<img class="ps-plane sunset" src="art/roof.webp" alt="Токийская башня на закате">
+<div class="heading ps-copy"><div lang="ja">東京 ・ ミルキス</div><h2>Выбери свой вкус</h2></div>
+<div class="lineup"></div>
+<button class="up ps-copy" data-ps-to="sky"><svg><use href="#arrow"/></svg>Вернуться в небо</button>
+</section>
+<div class="tunnel" aria-hidden="true"></div>
+</div>
+</main>
+<dialog>
+<button class="close" aria-label="Закрыть">×</button>
+<div class="details"></div>
+</dialog>
+<script src="stage.js"></script>
+<script src="site.js"></script>
+</body>
+</html>
