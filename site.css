@@ -172,3 +172,14 @@ h1{top:25%;height:min(30vw,19vh);width:min(91vw,61vh)}
 .switch .flavor{width:144px;font-size:16px}
 .flavor img{width:24px}
 }
+.mobile .tunnel img{width:max(120vw,95vh);max-width:155vh}
+.mobile .particles{position:absolute;inset:0;translate:none}
+.mobile .particles i{position:absolute;translate:-50% -50%}
+.mobile .particles .bubble:nth-child(even){display:none}
+.mobile #product,.mobile h1{filter:none}
+.mobile .lineup button::before{filter:none;background:radial-gradient(ellipse,#70321b99,transparent 70%)}
+.mini{position:absolute;inset:0;background:url(art/lineup.webp) no-repeat;background-size:700% 200%}
+.mobile dialog::backdrop{backdrop-filter:none;background:#09205799}
+.mobile .ps-on:not(.ps-test) .drift img{animation:none}
+.mobile .ps-on #product{animation-duration:6s}
+.mobile .ps-hero,.mobile .splash,.mobile .lineup{will-change:transform}

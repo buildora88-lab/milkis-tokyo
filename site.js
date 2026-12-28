@@ -15,7 +15,12 @@ const flavors=[
  ['zero','Zero','Классический молочный вкус Milkis без сахара.','ice']
 ]
 const $=s=>document.querySelector(s)
-const src=id=>'art/'+id+'.webp'
+// Keep the lightweight path across phone rotations.
+const mobile=matchMedia('(pointer:coarse), (max-width: 760px)').matches
+document.documentElement.classList.toggle('mobile',mobile)
+if(!mobile)document.querySelectorAll('[data-large]').forEach(img=>img.src=img.dataset.large)
+const compact=new Set(['ice','cube','half','milk','cloud','strawberry-fruit'])
+const src=id=>'art/'+id+(mobile&&compact.has(id)?'-sm':'')+'.webp'
 const reduced=matchMedia('(prefers-reduced-motion: reduce)')
 const dialog=$('dialog')
 let selected=0
@@ -63,7 +68,12 @@ dialog.onclick=e=>{if(e.target===dialog)dialog.close()}
 flavors.forEach(([id,name],i)=>{
  const btn=document.createElement('button')
  btn.ariaLabel=name
- btn.innerHTML='<img src="'+src(id)+'" alt="">'
+ if(mobile){
+  const can=document.createElement('span')
+  can.className='mini'
+  can.style.backgroundPosition=(i%7*100/6)+'% '+(i<7?0:100)+'%'
+  btn.append(can)
+ }else btn.innerHTML='<img src="'+src(id)+'" alt="">'
  btn.onclick=()=>details(i)
  $('.lineup').append(btn)
 })
@@ -80,11 +90,17 @@ scatter('glint',[[15,32,3.7],[32,62,4],[61,22,3],[82,25,4],[85,66,3.7],[57,76,2.
 scatter('petal',[[5,27,4,-18],[13,76,3,59],[34,15,2.8,64],[82,74,4,-13],[97,55,6,65],[57,12,2,3],[38,80,3,28],[75,38,2.6,22],[89,18,3.4,51],[3,67,2,5],[29,39,2,30],[61,60,2,-22]])
 scatter('bubble',Array.from({length:26},(_,i)=>[4+i*37%92,16+i*23%64,.65+i*7%11*.17]))
 const props=Array.from(drift.children)
-const clouds=[
+const particles=document.createElement('div')
+if(mobile){
+ particles.className='particles'
+ props.splice(6).forEach(item=>particles.append(item))
+ drift.append(particles)
+}
+const clouds=(mobile?[]:[
  [-.76,.2,1.22,0],[.76,.19,1.15,0],[0,.39,1.3,0],
  [-.52,.09,1.24,.13],[.52,.12,1.18,.14],[.06,.11,1.36,.17],
  [-.51,-.04,1.12,.32],[.51,-.03,1.1,.34],[-.25,-.18,1.18,.38],[.28,-.21,1.12,.42]
-].map(([x,y,size,start],i)=>{
+]).map(([x,y,size,start],i)=>{
  const node=document.createElement('img')
  node.src=src('cloud')
  $('.tunnel').append(node)
@@ -93,8 +109,15 @@ const clouds=[
 const clamp=x=>Math.min(1,Math.max(0,x))
 const ease=t=>clamp(t)**2*(3-2*clamp(t))
 const $hero=$('.ps-hero'),sky=$('.blue'),splash=$('.splash'),logo=$('h1'),roof=$('.sunset'),table=$('.lineup'),tunnel=$('.tunnel')
+// Three bounded composited planes instead of ten oversized translucent layers.
+const banks=mobile?[0,.17,.34].map(start=>{
+ const img=new Image()
+ img.src=src('cloud')
+ tunnel.append(img)
+ return {img,start}
+}):[]
 const story=ParallaxStudio.mount('main',{
- lag:32,
+ lag:mobile?0:32,
  cuts:{flight:({t,scene})=>{scene.style.opacity=ease((t-.44)/.2);return 'none'}},
  render({index,w,h,x,y,still,p,blend,role,phase}){
   const t=still?index:clamp((p*2.36-.24)/1.9)
@@ -109,6 +132,10 @@ const story=ParallaxStudio.mount('main',{
    $hero.style.rotate=(-u*43)+'deg'
    $hero.style.scale=1+out*.75
    splash.style.transform='translate('+x*12+'px,'+(y*9-out*h*1.4)+'px) scale('+(1+u)+')'
+   if(mobile){
+    particles.style.transform='translate3d(0,'+(-out*h)+'px,0) scale('+(1+out)+')'
+    particles.style.opacity=1-ease(u*1.6)
+   }
    props.forEach((el,i)=>{
     const z=.5+(i*19%9)/8
     const dx=(i<6?[23,76,69,25,66,8][i]:parseFloat(el.style.left))-50
@@ -124,6 +151,16 @@ const story=ParallaxStudio.mount('main',{
   if(still||index===1&&role==='in')return
   tunnel.style.visibility=t>0&&t<1?'visible':'hidden'
   if(t<=0||t>=1)return
+  if(mobile){
+   for(const {img,start} of banks){
+    const k=clamp((t-start)/.62)
+    const flip=start===.17?-1:1
+    const scale=.94+.44*k
+    img.style.opacity=ease(k*4)*ease((1-k)*4)
+    img.style.transform='translate3d('+((k-.5)*flip*w*.22)+'px,'+((.63-1.4*k)*h)+'px,0) scale('+flip*scale+','+scale+')'
+   }
+   return
+  }
   for(const {node,x:cx,y:cy,size,start,flip} of clouds){
    const k=clamp((t-start)/.52)
    const zoom=.46/(1-k*.85)
