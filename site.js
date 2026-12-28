@@ -109,15 +109,33 @@ const clouds=(mobile?[]:[
 const clamp=x=>Math.min(1,Math.max(0,x))
 const ease=t=>clamp(t)**2*(3-2*clamp(t))
 const $hero=$('.ps-hero'),sky=$('.blue'),splash=$('.splash'),logo=$('h1'),roof=$('.sunset'),table=$('.lineup'),tunnel=$('.tunnel')
-// Three bounded composited planes instead of ten oversized translucent layers.
-const banks=mobile?[0,.17,.34].map(start=>{
- const img=new Image()
- img.src=src('cloud')
- tunnel.append(img)
- return {img,start}
-}):[]
-const story=ParallaxStudio.mount('main',{
- lag:mobile?0:32,
+// The mobile route uses native scrolling. No scroll or resize handlers.
+function mountPhone(){
+ const root=$('main')
+ for(const scene of [$('#sky'),$('#tokyo')]){
+  const track=document.createElement('div')
+  track.className='track'
+  scene.before(track)
+  track.append(scene)
+ }
+ const api={
+  go(id){
+   window.scrollTo({top:id==='sky'?0:document.documentElement.scrollHeight,behavior:reduced.matches?'instant':'smooth'})
+  }
+ }
+ root.addEventListener('click',event=>{
+  const button=event.target.closest('[data-ps-to]')
+  if(button)api.go(button.dataset.psTo)
+ })
+ const observer=new IntersectionObserver(entries=>{
+  for(const entry of entries)if(entry.isIntersecting)root.dataset.psActive=entry.target.id
+ },{rootMargin:'0px',threshold:.55})
+ observer.observe($('#sky'))
+ observer.observe($('#tokyo'))
+ return api
+}
+const story=mobile?mountPhone():ParallaxStudio.mount('main',{
+ lag:32,
  cuts:{flight:({t,scene})=>{scene.style.opacity=ease((t-.44)/.2);return 'none'}},
  render({index,w,h,x,y,still,p,blend,role,phase}){
   const t=still?index:clamp((p*2.36-.24)/1.9)
@@ -132,10 +150,6 @@ const story=ParallaxStudio.mount('main',{
    $hero.style.rotate=(-u*43)+'deg'
    $hero.style.scale=1+out*.75
    splash.style.transform='translate('+x*12+'px,'+(y*9-out*h*1.4)+'px) scale('+(1+u)+')'
-   if(mobile){
-    particles.style.transform='translate3d(0,'+(-out*h)+'px,0) scale('+(1+out)+')'
-    particles.style.opacity=1-ease(u*1.6)
-   }
    props.forEach((el,i)=>{
     const z=.5+(i*19%9)/8
     const dx=(i<6?[23,76,69,25,66,8][i]:parseFloat(el.style.left))-50
@@ -151,16 +165,6 @@ const story=ParallaxStudio.mount('main',{
   if(still||index===1&&role==='in')return
   tunnel.style.visibility=t>0&&t<1?'visible':'hidden'
   if(t<=0||t>=1)return
-  if(mobile){
-   for(const {img,start} of banks){
-    const k=clamp((t-start)/.62)
-    const flip=start===.17?-1:1
-    const scale=.94+.44*k
-    img.style.opacity=ease(k*4)*ease((1-k)*4)
-    img.style.transform='translate3d('+((k-.5)*flip*w*.22)+'px,'+((.63-1.4*k)*h)+'px,0) scale('+flip*scale+','+scale+')'
-   }
-   return
-  }
   for(const {node,x:cx,y:cy,size,start,flip} of clouds){
    const k=clamp((t-start)/.52)
    const zoom=.46/(1-k*.85)

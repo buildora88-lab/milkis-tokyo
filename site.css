@@ -183,3 +183,47 @@ h1{top:25%;height:min(30vw,19vh);width:min(91vw,61vh)}
 .mobile .ps-on:not(.ps-test) .drift img{animation:none}
 .mobile .ps-on #product{animation-duration:6s}
 .mobile .ps-hero,.mobile .splash,.mobile .lineup{will-change:transform}
+
+/* Phone: the two tracks meet under an opaque band of clouds.
+   Stable viewport units avoid relayout when Safari hides its toolbar. */
+.mobile [data-ps]{--ps-screen:100svh}
+.mobile .track{height:150svh;display:flex;flex-direction:column}
+.mobile .track #sky,.mobile .track #tokyo{position:sticky;flex:none;height:100svh}
+.mobile #sky{top:0}
+.mobile #tokyo{margin-top:auto;bottom:0}
+.mobile .ps-stage{background:#1287ee}
+.mobile #sky .ps-hero{
+ top:52%;left:50%;height:46%;transform:translate(-50%,-50%) rotate(13deg)
+}
+.mobile .ps-stage :is(.blue,.sunset,.ps-hero,.splash,.lineup){will-change:auto}
+.mobile .tunnel{
+ inset:50% 0 auto;height:110svh;transform:translateY(-50%);
+ background:linear-gradient(transparent 0%,#8bcafd 36%,#acd9ff 55%,transparent 100%);
+}
+.mobile .tunnel:before,.mobile .tunnel:after{
+ content:'';position:absolute;inset:0 0 38%;
+ background:url(art/cloud-sm.webp) center/cover no-repeat;
+}
+.mobile .tunnel:after{inset:38% 0 0;transform:rotate(180deg)}
+@media(orientation:landscape){
+ .mobile #sky .ps-hero{height:59%;top:47%}
+}
+@media(prefers-reduced-motion:no-preference){
+ .mobile #product{animation:float 4s ease-in-out infinite alternate}
+ @supports(animation-timeline:scroll()){
+  .mobile #sky .ps-hero,.mobile .drift,.mobile .tunnel:before,.mobile .tunnel:after{
+   animation:flyout linear both;animation-timeline:scroll(root);animation-range:0% 44%;
+  }
+  .mobile .drift{animation-name:floatout}
+  .mobile .tunnel:before{animation-name:passcloud;animation-range:15% 61%}
+  .mobile .tunnel:after{animation-name:clearcloud;animation-range:39% 89%}
+ }
+}
+@keyframes flyout{to{transform:translate(-28%,-190%) rotate(-14deg) scale(1.22)}}
+@keyframes floatout{to{transform:translateY(-48%) scale(1.5)}}
+@keyframes passcloud{from{transform:translateY(12%)}to{transform:translateY(-7%) scale(1.14)}}
+@keyframes clearcloud{from{transform:rotate(180deg) scale(1.13)}to{transform:translateY(-18%) rotate(180deg)}}
+@media(prefers-reduced-motion:reduce){
+ .mobile .track{height:auto}
+ .mobile .tunnel{display:none}
+}
